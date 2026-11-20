@@ -61,6 +61,7 @@ import { listScrollKey, readListScroll, writeListScroll } from "@/lib/session-li
 import { THREAD_VAULT_ACTION_ID } from "@/lib/panel-open";
 import { panelLayout } from "@/lib/panel-layout";
 import { readSessionRoute, writeSessionRoute } from "@/lib/session-route";
+import { normalizeStandaloneDisplayMath } from "@/lib/display-math";
 import { rewriteVaultMarkdown } from "@/lib/vault-markdown";
 import { graphCornerCursor, graphCornerResize } from "@/lib/graph-corner";
 import type { GraphEdge, GraphNode } from "@/lib/note-graph";
@@ -640,12 +641,13 @@ export function DocsReaderPanel({
       return { body: "", fields: [] as FrontmatterField[] };
     }
     const split = splitMarkdownFrontmatter(doc.content);
+    const body = rewriteVaultMarkdown(split.body, {
+      entries: index,
+      docPath: doc.path,
+      previewBaseUrl,
+    });
     return {
-      body: rewriteVaultMarkdown(split.body, {
-        entries: index,
-        docPath: doc.path,
-        previewBaseUrl,
-      }),
+      body: normalizeStandaloneDisplayMath(body),
       fields: split.frontmatter === null ? [] : parseFrontmatterFields(split.frontmatter),
     };
   }, [doc, index, previewBaseUrl]);

@@ -17,6 +17,19 @@ const rpc = {
 };
 const ready = (view: ReturnType<typeof renderSlot>, path: string) => waitFor(() => assert.ok(view.getByTestId("vault-document-scroll").textContent?.includes(path)));
 
+it("passes one Markdown document with standalone display math and literal fenced dollars to the SDK", async () => {
+  const fence = "  ~~~txt\r\n  $$literal$$\r\n  ~~~";
+  const content = `Before.\r\n$$x^2$$\r\nAfter **$y$**.\r\n\r\n${fence}`;
+  const view = renderSlot({ component: DocsReaderPanel }, { subPath: "test-one/Display.md", surface: "nav" as const }, {
+    rpc: {
+      ...rpc,
+      readDoc: ({ vaultId, path }: { vaultId: string; path: string }) => ({ vaultId, path, name: path, kind: "markdown", content }),
+    } as never,
+  });
+  const rendered = await view.findByTestId("bb-markdown");
+  assert.equal(rendered.textContent, `Before.\r\n\r\n$$\r\nx^2\r\n$$\r\n\r\nAfter **$y$**.\r\n\r\n${fence}`);
+});
+
 it("reuses the reader for routed document tabs, preserves positions and modes, and keeps vault identities distinct", async () => {
   const view = renderSlot({ component: DocsReaderPanel }, { subPath: "test-one/Alpha.md", surface: "workspace" as const }, { rpc: rpc as never });
   await ready(view, "test-one/Alpha.md");
